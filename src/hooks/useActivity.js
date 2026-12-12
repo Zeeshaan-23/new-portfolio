@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { collectYears } from '../lib/calendar';
 
-const CACHE_PREFIX = 'zsh.activity.v2.';
+const CACHE_PREFIX = 'zsh.activity.v3.';
 const CACHE_TTL = 10 * 60 * 1000;
 
 function readCache(key) {
@@ -47,22 +47,43 @@ function emptyState(status) {
   };
 }
 
+// Accepts both shapes: { total: { solved, total } } from the snapshot and
+// { totalSolved, totalQuestions } from the live API.
 function readProblems(source) {
-  const pick = (solved, total) => (Number.isFinite(Number(solved)) && Number.isFinite(Number(total))
-    ? { solved: Number(solved), total: Number(total) }
-    : null);
+  const pick = (entry, solved, total) => {
+    const nestedSolved = Number(entry?.solved);
+    const nestedTotal = Number(entry?.total);
+    if (Number.isFinite(nestedSolved) && Number.isFinite(nestedTotal)) {
+      return { solved: nestedSolved, total: nestedTotal };
+    }
+
+    const flatSolved = Number(solved);
+    const flatTotal = Number(total);
+    if (Number.isFinite(flatSolved) && Number.isFinite(flatTotal)) {
+      return { solved: flatSolved, total: flatTotal };
+    }
+
+    return null;
+  };
 
   const problems = {
-    total: pick(source?.totalSolved, source?.totalQuestions),
-    easy: pick(source?.easySolved, source?.totalEasy),
-    medium: pick(source?.mediumSolved, source?.totalMedium),
-    hard: pick(source?.hardSolved, source?.totalHard)
+    total: pick(source?.total, source?.totalSolved, source?.totalQuestions),
+    easy: pick(source?.easy, source?.easySolved, source?.totalEasy),
+    medium: pick(source?.medium, source?.mediumSolved, source?.totalMedium),
+    hard: pick(source?.hard, source?.hardSolved, source?.totalHard)
   };
 
   return Object.values(problems).every(Boolean) ? problems : null;
 }
 
-function useCachedActivity({ cacheKey, enabled, fetcher, errorMessage }) {
+// A slow or sleeping third-party API must never block the first paint.
+function withTimeout(signal, ms) {
+  if (typeof AbortSignal.timeout !== 'function') return signal;
+  if (typeof AbortSignal.any !== 'function') return signal;
+  return AbortSignal.any([signal, AbortSignal.timeout(ms)]);
+}
+
+function useCachedActivity({ cacheKey, enabled, fetcher, refresher, errorMessage }) {
   const [cached] = useState(() => (enabled && cacheKey ? readCache(cacheKey) : null));
 
   const [activity, setActivity] = useState(() => {
@@ -97,6 +118,22 @@ function useCachedActivity({ cacheKey, enabled, fetcher, errorMessage }) {
           status: payload.days?.length ? 'ready' : 'empty',
           error: null
         });
+
+        if (!refresher) return;
+
+        // Refresh in the background; a failure keeps the fresh-enough payload.
+        refresher(controller.signal)
+          .then((fresh) => {
+            if (!active || !fresh) return;
+            writeCache(cacheKey, fresh);
+            setActivity({
+              ...emptyState('ready'),
+              ...fresh,
+              status: fresh.days?.length ? 'ready' : 'empty',
+              error: null
+            });
+          })
+          .catch(() => {});
       })
       .catch((error) => {
         if (!active || error.name === 'AbortError') return;
@@ -107,7 +144,7 @@ function useCachedActivity({ cacheKey, enabled, fetcher, errorMessage }) {
       active = false;
       controller.abort();
     };
-  }, [cacheKey, cached, enabled, errorMessage, fetcher, requestVersion]);
+  }, [cacheKey, cached, enabled, errorMessage, fetcher, refresher, requestVersion]);
 
   const reload = useCallback(() => {
     setActivity((current) => ({ ...current, status: 'loading', error: null }));
@@ -154,16 +191,18 @@ export function useGithubActivity(username) {
   });
 }
 
-// LeetCode only reports active days, so pad the range out to whole calendar years
-// to keep every month column in place.
+// LeetCode only reports active days, so expand the range from the first year
+// with activity up to today. Missing days become zeros, which keeps every
+// month column in place and makes the range end on today, not Dec 31.
 function expandToYears(calendarMap) {
   const dates = Object.keys(calendarMap).sort();
   if (dates.length === 0) return [];
 
   const firstYear = Number(dates[0].slice(0, 4));
-  const lastYear = Number(dates[dates.length - 1].slice(0, 4));
   const start = new Date(Date.UTC(firstYear, 0, 1));
-  const end = new Date(Date.UTC(lastYear, 11, 31));
+
+  const end = new Date();
+  end.setUTCHours(0, 0, 0, 0);
 
   const days = [];
   for (const cursor = new Date(start); cursor <= end; cursor.setUTCDate(cursor.getUTCDate() + 1)) {
@@ -179,81 +218,85 @@ function expandToYears(calendarMap) {
   }));
 }
 
+const LIVE_TIMEOUT = 6000;
+
+// The committed snapshot is same-origin and tiny, so it paints at once.
+async function fetchLeetcodeSnapshot(username, signal) {
+  const response = await fetch(`${import.meta.env.BASE_URL}data/leetcode-activity.json`, {
+    signal
+  });
+
+  if (!response.ok) throw new Error('No LeetCode activity data is available.');
+
+  const data = await response.json();
+  if (data.username && data.username.toLowerCase() !== username.toLowerCase()) {
+    throw new Error('The LeetCode snapshot belongs to a different profile.');
+  }
+
+  const days = normalizeDays(data.days);
+  if (days.length === 0) throw new Error('No LeetCode activity data is available.');
+
+  return {
+    days,
+    years: collectYears(days),
+    solvedTotal: Number.isFinite(data.solvedTotal) ? data.solvedTotal : null,
+    problems: readProblems(data.problems),
+    syncedAt: data.syncedAt || null,
+    fetchedAt: Date.now()
+  };
+}
+
+// The public API sleeps when idle, so give it a hard deadline.
+async function fetchLeetcodeLive(username, signal) {
+  const liveResponse = await fetch(
+    `https://alfa-leetcode-api.onrender.com/userProfile/${encodeURIComponent(username)}`,
+    { signal: withTimeout(signal, LIVE_TIMEOUT) }
+  );
+
+  if (!liveResponse.ok) throw new Error('Live LeetCode activity is unavailable.');
+
+  const data = await liveResponse.json();
+  if (!data || data.errors || !data.submissionCalendar) {
+    throw new Error('Live LeetCode activity is unavailable.');
+  }
+
+  const rawCalendar = data.submissionCalendar;
+  const parsedCalendar = typeof rawCalendar === 'string' ? JSON.parse(rawCalendar) : rawCalendar;
+
+  const calendarMap = {};
+  for (const [timestamp, count] of Object.entries(parsedCalendar)) {
+    const date = new Date(Number(timestamp) * 1000).toISOString().slice(0, 10);
+    calendarMap[date] = (calendarMap[date] || 0) + (Number(count) || 0);
+  }
+
+  const days = expandToYears(calendarMap);
+  if (days.length === 0) throw new Error('Live LeetCode activity is unavailable.');
+
+  const solvedTotal = Number.isFinite(data.totalSolved)
+    ? data.totalSolved
+    : data.matchedUserStats?.acSubmissionNum?.find((s) => s.difficulty === 'All')?.count ?? null;
+
+  return {
+    days,
+    years: collectYears(days),
+    solvedTotal,
+    problems: readProblems(data),
+    syncedAt: null,
+    fetchedAt: Date.now()
+  };
+}
+
 export function useLeetcodeActivity(username) {
   const cacheKey = username ? `${CACHE_PREFIX}leetcode.${username.toLowerCase()}` : null;
 
-  const fetcher = useCallback(
-    async (signal) => {
-      // 1. Live client-side fetch via public CORS-enabled LeetCode API
-      try {
-        const liveResponse = await fetch(
-          `https://alfa-leetcode-api.onrender.com/userProfile/${encodeURIComponent(username)}`,
-          { signal }
-        );
-
-        if (liveResponse.ok) {
-          const data = await liveResponse.json();
-          if (data && !data.errors && data.submissionCalendar) {
-            const rawCalendar = data.submissionCalendar;
-            const parsedCalendar =
-              typeof rawCalendar === 'string' ? JSON.parse(rawCalendar) : rawCalendar;
-
-            const calendarMap = {};
-            for (const [timestamp, count] of Object.entries(parsedCalendar)) {
-              const date = new Date(Number(timestamp) * 1000).toISOString().slice(0, 10);
-              calendarMap[date] = (calendarMap[date] || 0) + (Number(count) || 0);
-            }
-
-            const days = expandToYears(calendarMap);
-            const solvedTotal = Number.isFinite(data.totalSolved)
-              ? data.totalSolved
-              : data.matchedUserStats?.acSubmissionNum?.find((s) => s.difficulty === 'All')?.count ?? null;
-
-            return {
-              days,
-              years: collectYears(days),
-              solvedTotal,
-              problems: readProblems(data),
-              syncedAt: null,
-              fetchedAt: Date.now()
-            };
-          }
-        }
-      } catch (liveError) {
-        if (liveError.name === 'AbortError') throw liveError;
-        // Fall back gracefully to local snapshot if live API is temporarily unreachable
-      }
-
-      // 2. Fallback: local snapshot if available
-      const response = await fetch(`${import.meta.env.BASE_URL}data/leetcode-activity.json`, {
-        signal
-      });
-
-      if (!response.ok) throw new Error('No LeetCode activity data is available.');
-
-      const data = await response.json();
-      if (data.username && data.username.toLowerCase() !== username.toLowerCase()) {
-        throw new Error('The LeetCode snapshot belongs to a different profile.');
-      }
-
-      const days = normalizeDays(data.days);
-
-      return {
-        days,
-        years: collectYears(days),
-        solvedTotal: Number.isFinite(data.solvedTotal) ? data.solvedTotal : null,
-        problems: readProblems(data.problems),
-        syncedAt: data.syncedAt || null,
-        fetchedAt: Date.now()
-      };
-    },
-    [username]
-  );
+  const fetcher = useCallback((signal) => fetchLeetcodeSnapshot(username, signal), [username]);
+  const refresher = useCallback((signal) => fetchLeetcodeLive(username, signal), [username]);
 
   return useCachedActivity({
     cacheKey,
     enabled: Boolean(username),
     fetcher,
+    refresher,
     errorMessage: 'LeetCode activity is temporarily unavailable. Check the connection and try again.'
   });
 }

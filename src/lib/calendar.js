@@ -41,9 +41,40 @@ export function collectYears(days) {
   return years.sort((a, b) => b - a);
 }
 
+// A rolling window of the last 365 days, ending today.
+export const ROLLING = 'rolling';
+
 export function filterDaysByYear(days, year) {
   if (!Array.isArray(days)) return [];
   if (!year) return days;
+
+  if (year === ROLLING) {
+    const entries = new Map();
+    for (const day of days) {
+      if (day?.date) entries.set(day.date, day);
+    }
+
+    const end = new Date();
+    end.setUTCHours(0, 0, 0, 0);
+
+    const first = new Date(end);
+    first.setUTCDate(first.getUTCDate() - 364);
+
+    // Pad every day in the window, so missing data reads as zero instead of
+    // shortening the grid.
+    const window = [];
+    for (const cursor = new Date(first); cursor <= end; cursor.setUTCDate(cursor.getUTCDate() + 1)) {
+      const key = toIsoDate(cursor);
+      const match = entries.get(key);
+      window.push({
+        date: key,
+        count: Number(match?.count) || 0,
+        level: match?.level
+      });
+    }
+
+    return window;
+  }
 
   const prefix = `${year}-`;
   return days.filter((day) => typeof day?.date === 'string' && day.date.startsWith(prefix));

@@ -1,16 +1,21 @@
 import { useCallback, useState } from 'react';
+import { ROLLING } from '../lib/calendar';
 import { useGithubActivity, useLeetcodeActivity } from '../hooks/useActivity';
 import ContributionCalendar from './ContributionCalendar';
 import LeetcodeSummary from './LeetcodeSummary';
+
+function yearLabel(year) {
+  return year === ROLLING ? 'last 12 mo' : year;
+}
 
 function YearSelect({ id, years, value, onChange }) {
   if (!years.length) return null;
 
   if (years.length === 1) {
     return (
-      <span className="chart-year" aria-label={`Year ${value}`}>
+      <span className="chart-year" aria-label={`Year ${yearLabel(value)}`}>
         <span className="chart-year-label">year</span>
-        <span className="chart-year-static">{value}</span>
+        <span className="chart-year-static">{yearLabel(value)}</span>
       </span>
     );
   }
@@ -24,11 +29,13 @@ function YearSelect({ id, years, value, onChange }) {
         id={id}
         className="chart-year-select"
         value={value}
-        onChange={(event) => onChange(Number(event.target.value))}
+        onChange={(event) =>
+          onChange(event.target.value === ROLLING ? ROLLING : Number(event.target.value))
+        }
       >
         {years.map((year) => (
           <option key={year} value={year}>
-            {year}
+            {yearLabel(year)}
           </option>
         ))}
       </select>
@@ -43,8 +50,10 @@ export default function ActivityDashboard({ github, leetcode }) {
   const githubActivity = useGithubActivity(github.username);
   const leetcodeActivity = useLeetcodeActivity(leetcode.username);
 
+  // LeetCode opens on a rolling 365-day window; GitHub keeps its calendar year.
   const activeGithubYear = githubYear ?? githubActivity.years[0] ?? null;
-  const activeLeetcodeYear = leetcodeYear ?? leetcodeActivity.years[0] ?? null;
+  const activeLeetcodeYear = leetcodeYear ?? ROLLING;
+  const leetcodeYears = [ROLLING, ...leetcodeActivity.years];
 
   const move = useCallback((direction) => {
     setView((current) => (current + direction + 2) % 2);
@@ -154,7 +163,7 @@ export default function ActivityDashboard({ github, leetcode }) {
               <div className="activity-meta-right">
                 <YearSelect
                   id="leetcode-year"
-                  years={leetcodeActivity.years}
+                  years={leetcodeYears}
                   value={activeLeetcodeYear}
                   onChange={setLeetcodeYear}
                 />

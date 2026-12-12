@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { buildCalendar, filterDaysByYear } from '../lib/calendar';
+import { buildCalendar, filterDaysByYear, ROLLING } from '../lib/calendar';
 
 const SKELETON_MONTHS = [5, 4, 4, 5, 4, 4, 5, 4, 4, 5, 4, 5];
 
@@ -129,13 +129,14 @@ export default function ContributionCalendar({ activity, kind, year, noun = 'con
   if (!calendar || calendar.total === 0) {
     return (
       <StateMessage label="empty">
-        No public activity in {year ? `${year}.` : 'the last 12 months.'}
+        No public activity in {!year || year === ROLLING ? 'the last 12 months.' : `${year}.`}
       </StateMessage>
     );
   }
 
   const snapshot = formatSnapshot(activity.syncedAt);
   const { activeDays } = calendar;
+  const rangeLabel = !year || year === ROLLING ? 'in the last 12 months' : `in ${year}`;
 
   return (
     <figure className="calendar">
@@ -144,7 +145,7 @@ export default function ContributionCalendar({ activity, kind, year, noun = 'con
           <div
             className="cal-track"
             role="img"
-            aria-label={`${calendar.total} ${noun} in the last 12 months, across ${activeDays} active days.`}
+            aria-label={`${calendar.total} ${noun} ${rangeLabel}, across ${activeDays} active days.`}
           >
             {calendar.months.map((month) => (
               <div className="cal-month" key={month.key}>
