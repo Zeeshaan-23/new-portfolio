@@ -8,7 +8,8 @@
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "sync:leetcode": "node scripts/sync-leetcode.mjs"
+    "sync:leetcode": "node scripts/sync-leetcode.mjs",
+    "sync:github": "node scripts/sync-github.mjs"
   },
   "dependencies": {
     "react": "^19.2.8",

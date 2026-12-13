@@ -1,0 +1,44 @@
+name: Sync activity snapshots
+
+on:
+  schedule:
+    # Every day at 05:17 UTC, after the LeetCode day rolls over.
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-leetcode
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Refresh the GitHub snapshot
+        run: npm run sync:github
+
+      - name: Refresh the LeetCode snapshot
+        run: npm run sync:leetcode
+
+      - name: Commit the refreshed snapshots
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/data/github-activity.json public/data/leetcode-activity.json
+          if git diff --cached --quiet; then
+            echo 'Snapshots are unchanged, nothing to commit.'
+            exit 0
+          fi
+          git commit -m 'Refresh the activity snapshots'
+          git push

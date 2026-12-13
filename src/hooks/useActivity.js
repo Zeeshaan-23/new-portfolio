@@ -158,35 +158,68 @@ function useCachedActivity({ cacheKey, enabled, fetcher, refresher, errorMessage
   return { ...activity, years, reload };
 }
 
+const LIVE_TIMEOUT = 6000;
+
+// The committed snapshot is same-origin and small, so it paints at once.
+async function fetchGithubSnapshot(username, signal) {
+  const response = await fetch(`${import.meta.env.BASE_URL}data/github-activity.json`, {
+    signal
+  });
+
+  if (!response.ok) throw new Error('No GitHub activity data is available.');
+
+  const data = await response.json();
+  if (data.username && data.username.toLowerCase() !== username.toLowerCase()) {
+    throw new Error('The GitHub snapshot belongs to a different profile.');
+  }
+
+  const days = normalizeDays(data.days);
+  if (days.length === 0) throw new Error('No GitHub activity data is available.');
+
+  return {
+    days,
+    years: collectYears(days),
+    solvedTotal: null,
+    problems: null,
+    syncedAt: data.syncedAt || null,
+    fetchedAt: Date.now()
+  };
+}
+
+// `y=all` returns every year the account has, so year switching needs no extra request.
+async function fetchGithubLive(username, signal) {
+  const response = await fetch(
+    `https://github-contributions-api.jogruber.de/v4/${encodeURIComponent(username)}?y=all`,
+    { signal: withTimeout(signal, LIVE_TIMEOUT) }
+  );
+
+  if (!response.ok) throw new Error(`GitHub activity request failed with ${response.status}.`);
+
+  const data = await response.json();
+  const days = normalizeDays(data.contributions);
+  if (days.length === 0) throw new Error('Live GitHub activity is unavailable.');
+
+  return {
+    days,
+    years: collectYears(days),
+    solvedTotal: null,
+    problems: null,
+    syncedAt: null,
+    fetchedAt: Date.now()
+  };
+}
+
 export function useGithubActivity(username) {
   const cacheKey = username ? `${CACHE_PREFIX}github.${username.toLowerCase()}` : null;
 
-  const fetcher = useCallback(
-    async (signal) => {
-      // `y=all` returns every year the account has, so year switching needs no extra request.
-      const response = await fetch(
-        `https://github-contributions-api.jogruber.de/v4/${encodeURIComponent(username)}?y=all`,
-        { signal }
-      );
-
-      if (!response.ok) throw new Error(`GitHub activity request failed with ${response.status}.`);
-
-      const data = await response.json();
-      const days = normalizeDays(data.contributions);
-
-      return {
-        days,
-        years: collectYears(days),
-        fetchedAt: Date.now()
-      };
-    },
-    [username]
-  );
+  const fetcher = useCallback((signal) => fetchGithubSnapshot(username, signal), [username]);
+  const refresher = useCallback((signal) => fetchGithubLive(username, signal), [username]);
 
   return useCachedActivity({
     cacheKey,
     enabled: Boolean(username),
     fetcher,
+    refresher,
     errorMessage: 'GitHub contribution activity could not be loaded. Check the connection and try again.'
   });
 }
@@ -217,8 +250,6 @@ function expandToYears(calendarMap) {
     level: day.count === 0 ? 0 : Math.max(1, Math.ceil((day.count / maxCount) * 4))
   }));
 }
-
-const LIVE_TIMEOUT = 6000;
 
 // The committed snapshot is same-origin and tiny, so it paints at once.
 async function fetchLeetcodeSnapshot(username, signal) {

@@ -1,37 +1,32 @@
 {
   "username": "Zeeshaan__Codes",
-  "syncedAt": "2026-12-12T11:47:10.958Z",
+  "syncedAt": "2026-12-13T16:07:06.735Z",
   "range": {
-    "start": "2025-12-13",
-    "end": "2026-12-12"
+    "start": "2025-12-14",
+    "end": "2026-12-13"
   },
-  "total": 216,
-  "activeDays": 132,
+  "total": 217,
+  "activeDays": 133,
   "solvedTotal": 84,
   "problems": {
     "total": {
       "solved": 84,
-      "total": 4138
+      "total": 4142
     },
     "easy": {
       "solved": 31,
-      "total": 979
+      "total": 980
     },
     "medium": {
       "solved": 48,
-      "total": 2160
+      "total": 2162
     },
     "hard": {
       "solved": 5,
-      "total": 999
+      "total": 1000
     }
   },
   "days": [
-    {
-      "date": "2025-12-13",
-      "count": 0,
-      "level": 0
-    },
     {
       "date": "2025-12-14",
       "count": 0,
@@ -1849,6 +1844,11 @@
     },
     {
       "date": "2026-12-12",
+      "count": 1,
+      "level": 1
+    },
+    {
+      "date": "2026-12-13",
       "count": 0,
       "level": 0
     }
