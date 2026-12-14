@@ -89,18 +89,34 @@ export const portfolioData = {
 
   projects: [
     {
+      id: 'crawlsync',
+      title: 'CrawlSync',
+      role: 'Backend',
+      timeline: 'Nov. – Dec. 2026',
+      stack: ['Go', 'net/http', 'REST API', 'Chart.js', 'GitHub Actions'],
+      repo: 'https://github.com/Zeeshaan-23/CrawlSync',
+      description:
+        'A concurrent web crawler with a bounded worker pool, checkpoint and resume, an HTTP API, and an embedded benchmark dashboard.',
+      bullets: [
+        'Cut crawl time 82% (4.75s to 0.84s) with 8 workers vs 1 across a 48-run benchmark.',
+        'Reached 100% deduplication accuracy in 10/10 multi-worker trials, with 141 Go tests passing under -race in CI.',
+        'Built 4,000+ LOC of implementation and 6,900+ LOC of tests, with 10 REST endpoints.'
+      ]
+    },
+    {
       id: 'esign',
       title: 'eSign Platform',
       role: 'Backend / Frontend',
-      timeline: 'May – July 2026',
+      timeline: 'May – Jul. 2026',
       stack: ['Django', 'React', 'PostgreSQL', 'Redis', 'Celery', 'Cloudflare R2'],
       deployment: 'Railway',
       repo: 'https://github.com/Zeeshaan-23/esign-platform',
       description:
         'A multi-signer e-signature platform with audit trails, JWT-secured APIs, and automated document workflows.',
       bullets: [
-        'Built multi-signer workflows with serial and parallel routing, package management, and an audit trail.',
-        'Designed 10+ JWT-secured APIs; automated jobs with Celery and stored documents on Cloudflare R2.'
+        'Streamlined multi-signer workflows with serial and parallel routing, package management, and a full audit trail.',
+        'Secured document handling with 10+ REST APIs using JWT authentication and role-based access control.',
+        'Automated notifications and background jobs with Celery, Redis, and SendGrid; stored files on R2, deployed on Railway.'
       ]
     },
     {
@@ -111,10 +127,9 @@ export const portfolioData = {
       stack: ['MongoDB', 'Express.js', 'React', 'Node.js'],
       repo: 'https://github.com/Zeeshaan-23/UniMeet',
       description:
-        'A faculty appointment platform with role-based dashboards and JWT-secured booking.',
+        'A MERN appointment platform where students, teachers, and admins book slots through JWT-secured APIs.',
       bullets: [
-        'Built an appointment platform with dashboards for students, teachers, and admins.',
-        'Enabled JWT-secured booking, requests, and approvals with a responsive React UI.'
+        'Enabled real-time booking of slots, requests, and approvals for 3 user roles, with a responsive React UI.'
       ]
     },
     {
@@ -127,8 +142,8 @@ export const portfolioData = {
       description:
         'A normalised MySQL database for patient, doctor, appointment, and billing records.',
       bullets: [
-        'Designed a normalised schema with full CRUD for patients, doctors, appointments, and billing.',
-        'Automated operations with optimised queries, stored procedures, and triggers.'
+        'Centralised patient, doctor, appointment, and billing data in a normalised MySQL schema.',
+        'Enforced data integrity with stored procedures and triggers.'
       ]
     }
   ],
