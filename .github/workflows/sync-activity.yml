@@ -1,4 +1,4 @@
-name: Sync activity snapshots
+name: Sync portfolio snapshots
 
 on:
   schedule:
@@ -31,14 +31,17 @@ jobs:
       - name: Refresh the LeetCode snapshot
         run: npm run sync:leetcode
 
+      - name: Refresh the resume PDF
+        run: npm run sync:resume
+
       - name: Commit the refreshed snapshots
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add public/data/github-activity.json public/data/leetcode-activity.json
+          git add public/data/github-activity.json public/data/leetcode-activity.json public/resume.pdf
           if git diff --cached --quiet; then
             echo 'Snapshots are unchanged, nothing to commit.'
             exit 0
           fi
-          git commit -m 'Refresh the activity snapshots'
+          git commit -m 'Refresh the synced snapshots'
           git push
