@@ -87,6 +87,8 @@ export const portfolioData = {
     }
   ],
 
+  // Add "live" (a full https URL) to a project only when it is deployed and
+  // public. Without it, the card shows no deployment link at all.
   projects: [
     {
       id: 'crawlsync',
@@ -109,7 +111,6 @@ export const portfolioData = {
       role: 'Backend / Frontend',
       timeline: 'May – Jul. 2026',
       stack: ['Django', 'React', 'PostgreSQL', 'Redis', 'Celery', 'Cloudflare R2'],
-      deployment: 'Railway',
       repo: 'https://github.com/Zeeshaan-23/esign-platform',
       description:
         'A multi-signer e-signature platform with audit trails, JWT-secured APIs, and automated document workflows.',

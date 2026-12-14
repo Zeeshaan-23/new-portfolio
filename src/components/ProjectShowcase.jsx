@@ -149,10 +149,14 @@ export default function ProjectShowcase({ projects }) {
               </div>
 
               <aside className="project-aside" aria-label="Project details">
-                <div className="project-aside-block">
-                  <span className="field-label">deployment</span>
-                  <span>{item.deployment || 'not deployed'}</span>
-                </div>
+                {item.live ? (
+                  <div className="project-aside-block">
+                    <span className="field-label">live</span>
+                    <a href={item.live} target="_blank" rel="noreferrer">
+                      visit project <span aria-hidden="true">↗</span>
+                    </a>
+                  </div>
+                ) : null}
 
                 <div className="project-aside-block">
                   <span className="field-label">source</span>
