@@ -39,7 +39,7 @@ export const portfolioData = {
   education: {
     institution: 'SRM University AP',
     location: 'Amaravati, AP',
-    degree: 'B.Tech in Computer Science and Engineering',
+    degree: 'B.Tech in Computer Science and Engineering (AI & ML)',
     period: 'Aug. 2024 – Expected May 2028',
     cgpa: '9.41 / 10.0',
     coursework: [
@@ -61,13 +61,13 @@ export const portfolioData = {
       location: 'Remote',
       isCurrent: false,
       description:
-        'Built and audited Bhojpatra, a feast and caterer booking platform, and helped build the official Open Idea website.',
+        'Built frontend features for Bhojpatra, a premium feast and caterer booking platform, and the official Open Idea website.',
       bullets: [
-        "Built Bhojpatra's feast-booking frontend with Next.js, React, TypeScript, and Tailwind CSS.",
-        'Audited payments, authentication, rate limits, and sessions, surfacing critical security gaps.',
-        'Covered checkout with manual and AI-assisted QA and helped build the official Open Idea site.'
+        'Built frontend features for Bhojpatra and the official Open Idea website with Next.js 16, React 19, TypeScript, Tailwind CSS, and Framer Motion.',
+        'Uncovered 4 vulnerabilities (client-controlled payment amounts, exposed database, missing rate limits, duplicate sessions) with an Antigravity security audit.',
+        'Validated the checkout and payment flow with manual QA and AI-driven automated testing from an Excel test plan.'
       ],
-      stack: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'Security Auditing', 'AI-assisted QA']
+      stack: ['Next.js 16', 'React 19', 'TypeScript', 'Tailwind CSS', 'Framer Motion', 'Security Auditing']
     },
     {
       id: 'bottrion',
@@ -77,11 +77,11 @@ export const portfolioData = {
       location: 'Remote',
       isCurrent: false,
       description:
-        'Built the eSign Platform and configured IBM DataPower gateways in a containerised development environment.',
+        'Delivered the eSign Platform, an e-signature backend, and learned IBM DataPower Gateway hands-on in a containerised development environment.',
       bullets: [
-        'Built the eSign Platform with serial and parallel signing workflows.',
-        'Replicated IBM DataPower gateways, XSLT transformations, AAA policies, and TLS profiles.',
-        'Containerised the DataPower development environment with Docker and WSL2/Ubuntu.'
+        'Delivered the eSign Platform, an e-signature backend with serial and parallel signing workflows.',
+        'Rebuilt IBM DataPower XML Firewalls, Multi-Protocol Gateways, and Web Service Proxies with XSLT transformations, AAA policies, and TLS client profiles.',
+        'Cut environment setup friction by containerising the DataPower dev environment with Docker and WSL2/Ubuntu.'
       ],
       stack: ['Django', 'React', 'PostgreSQL', 'Docker', 'IBM DataPower']
     }
@@ -100,9 +100,10 @@ export const portfolioData = {
       description:
         'A concurrent web crawler with a bounded worker pool, checkpoint and resume, an HTTP API, and an embedded benchmark dashboard.',
       bullets: [
-        'Cut crawl time 82% (4.75s to 0.84s) with 8 workers vs 1 across a 48-run benchmark.',
-        'Reached 100% deduplication accuracy in 10/10 multi-worker trials, with 141 Go tests passing under -race in CI.',
-        'Built 4,000+ LOC of implementation and 6,900+ LOC of tests, with 10 REST endpoints.'
+        'Cut crawl time 82% (4.75s to 0.84s) with 8 workers vs 1 across a 48-run benchmark (8 warm-up + 40 measured) using a bounded goroutine pool.',
+        'Reached 100% deduplication accuracy in 10/10 multi-worker trials, with 141 Go tests passing -race and go vet in GitHub Actions CI.',
+        'Made crawls crash-recoverable with atomic JSON checkpoints and --resume; blocked SSRF and capped response bodies at 5 MB.',
+        'Built 4,000+ LOC of implementation and 6,900+ LOC of tests, with 10 REST endpoints and an embedded Chart.js dashboard.'
       ]
     },
     {
@@ -117,7 +118,9 @@ export const portfolioData = {
       bullets: [
         'Streamlined multi-signer workflows with serial and parallel routing, package management, and a full audit trail.',
         'Secured document handling with 10+ REST APIs using JWT authentication and role-based access control.',
-        'Automated notifications and background jobs with Celery, Redis, and SendGrid; stored files on R2, deployed on Railway.'
+        'Automated notifications and background jobs with Celery, Redis, and SendGrid; stored files on Cloudflare R2.',
+        'Shipped a live MVP: Dockerised Django on Railway with managed PostgreSQL, and the React/Vite frontend on Vercel.',
+        'Built a React/Vite signing UI with react-pdf rendering, an HTML-canvas signature pad, and JWT sessions.'
       ]
     },
     {
@@ -130,7 +133,7 @@ export const portfolioData = {
       description:
         'A MERN appointment platform where students, teachers, and admins book slots through JWT-secured APIs.',
       bullets: [
-        'Enabled real-time booking of slots, requests, and approvals for 3 user roles, with a responsive React UI.'
+        'Simplified faculty scheduling by building an appointment platform with dashboards for 3 user roles (Students, Teachers, Admins), enabling real-time booking via JWT-secured REST APIs for slots, requests, and approvals.'
       ]
     },
     {
@@ -186,11 +189,11 @@ export const portfolioData = {
     categories: [
       {
         name: 'Languages',
-        skills: ['C', 'C++', 'Python', 'JavaScript', 'TypeScript', 'SQL', 'HTML/CSS']
+        skills: ['Go', 'Python', 'JavaScript', 'TypeScript', 'C', 'C++', 'SQL', 'HTML/CSS']
       },
       {
         name: 'Frameworks & Libraries',
-        skills: ['Next.js', 'React', 'Django', 'Django REST Framework', 'Node.js', 'Express.js', 'FastAPI', 'Tailwind CSS', 'Framer Motion']
+        skills: ['Next.js', 'React', 'Node.js', 'Express.js', 'Django', 'Django REST Framework', 'FastAPI', 'Tailwind CSS', 'Framer Motion', 'Chart.js']
       },
       {
         name: 'Databases',
@@ -198,11 +201,11 @@ export const portfolioData = {
       },
       {
         name: 'Tools & Cloud',
-        skills: ['Git', 'GitHub', 'Docker', 'Postman', 'Figma', 'WSL2', 'Linux', 'Vercel', 'Railway', 'Cloudflare R2']
+        skills: ['Git', 'GitHub', 'GitHub Actions (CI)', 'Docker', 'Postman', 'Figma', 'WSL2', 'Linux', 'Vercel', 'Railway', 'Cloudflare R2']
       },
       {
         name: 'Concepts',
-        skills: ['REST APIs', 'JWT', 'TLS/SSL', 'IBM DataPower', 'QA Testing', 'Security Auditing', 'AI-Assisted Development']
+        skills: ['Concurrent Programming', 'REST APIs', 'JWT', 'TLS/SSL', 'SSRF Mitigation', 'Fault Tolerance', 'IBM DataPower', 'QA Testing', 'Security Auditing', 'AI-Assisted Development']
       }
     ]
   },
@@ -225,7 +228,7 @@ export const portfolioData = {
   achievements: {
     competitiveProgramming: {
       title: 'Competitive Programming',
-      description: "Active LeetCode solver; completing Striver’s A2Z DSA Sheet"
+      description: 'Weekly LeetCode contest participant; sharpening DSA problem-solving under timed conditions'
     },
     cybersecurity: {
       title: 'Cybersecurity',
@@ -239,30 +242,30 @@ export const portfolioData = {
       date: 'August 2024',
       badge: 'EDUCATION',
       title: 'SRM University AP',
-      subtitle: 'B.Tech in Computer Science and Engineering',
+      subtitle: 'B.Tech in Computer Science and Engineering (AI & ML)',
       location: 'Amaravati, AP',
-      description: 'Started B.Tech in Computer Science and Engineering at SRM University AP. Maintaining CGPA: 9.41 / 10.0 with core CS coursework in Data Structures & Algorithms, DBMS, OOPs, Operating Systems, Computer Networks, and Design & Analysis of Algorithms.'
+      description: 'Started B.Tech in Computer Science and Engineering (AI & ML) at SRM University AP. Maintaining CGPA: 9.41 / 10.0 with core CS coursework in Data Structures & Algorithms, DBMS, OOPs, Operating Systems, Computer Networks, and Design & Analysis of Algorithms.'
     },
     {
       date: 'May 2026',
       badge: 'PROJECTS',
       title: 'Academic & Full-Stack Projects',
       subtitle: 'UniMeet & Hospital Management System',
-      description: 'Built UniMeet (MERN appointment platform with role-based dashboards and JWT-secured REST APIs) and Hospital Management System (normalized MySQL database schema with complete CRUD, stored procedures, and triggers).'
+      description: 'Built UniMeet (MERN appointment platform with role-based dashboards and JWT-secured REST APIs) and Hospital Management System (normalised MySQL database schema with complete CRUD, stored procedures, and triggers).'
     },
     {
       date: 'May – July 2026',
       badge: 'INTERNSHIP',
       title: 'Bottrion Systems Pvt. Ltd.',
       subtitle: 'Software Development Intern (Remote)',
-      description: 'Built the eSign Platform with serial and parallel signing workflows. Developed hands-on proficiency in IBM DataPower Gateway replicating XML Firewalls, Multi-Protocol Gateways, Web Service Proxies, XSLT transformations, AAA policies, and TLS client profiles. Containerised development environment with Docker and WSL2/Ubuntu.'
+      description: 'Delivered the eSign Platform, an e-signature backend with serial and parallel signing workflows. Learned IBM DataPower Gateway hands-on by rebuilding XML Firewalls, Multi-Protocol Gateways, and Web Service Proxies with XSLT transformations, AAA policies, and TLS client profiles. Containerised the DataPower dev environment with Docker and WSL2/Ubuntu.'
     },
     {
       date: 'August 2026 – October 2026',
       badge: 'INTERNSHIP',
       title: 'Open Idea Ecosyz',
       subtitle: 'Full-Stack Developer Intern (Remote)',
-      description: 'Built Bhojpatra’s booking frontend, audited payment and authentication flows, and helped build the official Open Idea website.'
+      description: 'Built frontend features for Bhojpatra and the official Open Idea website with Next.js, React, TypeScript, Tailwind CSS, and Framer Motion. Uncovered 4 vulnerabilities with an Antigravity security audit and validated checkout with manual QA and AI-driven automated testing.'
     }
   ],
 
