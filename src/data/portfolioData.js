@@ -60,10 +60,19 @@ export const portfolioData = {
         'Found 4 security vulnerabilities with an Antigravity audit.',
         'Tested checkout and payments with manual QA and AI-driven tests.'
       ],
-      details: [
-        'Built frontend features for Bhojpatra and the official Open Idea website with Next.js 16, React 19, TypeScript, Tailwind CSS, and Framer Motion.',
-        'Uncovered 4 vulnerabilities (client-controlled payment amounts, exposed database, missing rate limits, duplicate sessions) with an Antigravity security audit.',
-        'Validated the checkout and payment flow with manual QA and AI-driven automated testing from an Excel test plan.'
+      notes: [
+        {
+          label: 'workflow',
+          text: 'Built with Claude, Gemini, and Antigravity alongside a written-down Git and GitHub workflow.'
+        },
+        {
+          label: 'test plan',
+          text: 'Listed every checkout and payment case in Excel, then ran the list as AI-driven automated tests.'
+        },
+        {
+          label: 'design',
+          text: 'Studied user behaviour and UI/UX to guide design choices on the official Open Idea website.'
+        }
       ],
       stack: ['Next.js 16', 'React 19', 'TypeScript', 'Tailwind CSS', 'Framer Motion', 'Security Auditing']
     },
@@ -81,10 +90,19 @@ export const portfolioData = {
         'Rebuilt IBM DataPower firewalls and gateways with XSLT and TLS.',
         'Cut setup friction with Docker and WSL2.'
       ],
-      details: [
-        'Delivered the eSign Platform, an e-signature backend with serial and parallel signing workflows.',
-        'Rebuilt IBM DataPower XML Firewalls, Multi-Protocol Gateways, and Web Service Proxies with XSLT transformations, AAA policies, and TLS client profiles.',
-        'Cut environment setup friction by containerising the DataPower dev environment with Docker and WSL2/Ubuntu.'
+      notes: [
+        {
+          label: 'signing flow',
+          text: 'Built serial and parallel signing routes, package management, and a full audit trail for every signature event.'
+        },
+        {
+          label: 'gateways',
+          text: 'Replicated XML Firewalls, Multi-Protocol Gateways, and Web Service Proxies, with XSLT transforms, AAA policies, and TLS client profiles.'
+        },
+        {
+          label: 'environment',
+          text: 'Ran the DataPower dev setup on Ubuntu through WSL2, boxed inside Docker.'
+        }
       ],
       stack: ['Django', 'React', 'PostgreSQL', 'Docker', 'IBM DataPower']
     }

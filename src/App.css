@@ -1287,6 +1287,15 @@ html[data-theme='light'] .about-photo img {
   letter-spacing: 0.04em;
 }
 
+.timeline-float-kicker {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--green-soft);
+  font-size: 0.55rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
 .timeline-float-close {
   flex: none;
   color: var(--dim);
@@ -1298,29 +1307,30 @@ html[data-theme='light'] .about-photo img {
   color: var(--green);
 }
 
-.timeline-float-list {
+.timeline-float-notes {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 10px;
   margin: 0;
-  padding: 0;
-  list-style: none;
 }
 
-.timeline-float-list li {
-  position: relative;
-  padding-left: 12px;
+.timeline-float-note {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr);
+  gap: 12px;
+  align-items: baseline;
+}
+
+.timeline-float-note dt {
+  color: var(--dim);
+  font-size: 0.57rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.timeline-float-note dd {
+  margin: 0;
   color: var(--muted);
-}
-
-.timeline-float-list li::before {
-  content: '';
-  position: absolute;
-  top: 0.72em;
-  left: 0;
-  width: 4px;
-  height: 1px;
-  background-color: var(--green);
 }
 
 .timeline-audit {

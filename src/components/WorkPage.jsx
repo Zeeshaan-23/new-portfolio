@@ -29,7 +29,7 @@ const journey = [
       description: job.description,
       stack: job.stack,
       bullets: job.bullets,
-      details: job.details,
+      notes: job.notes,
       audit: job.id === 'open-idea' ? audit : undefined
     }))
 ];

@@ -20,7 +20,7 @@ function clamp(value, min, max) {
  * next to the button instead of pushing the timeline down. The card picks
  * the side with more room and stays inside the viewport.
  */
-function TimelineMore({ title, items, details, audit }) {
+function TimelineMore({ title, items, notes, audit }) {
   const [open, setOpen] = useState(false);
   const [auditOpen, setAuditOpen] = useState(false);
   const [pos, setPos] = useState(null);
@@ -123,18 +123,24 @@ function TimelineMore({ title, items, details, audit }) {
           }
         >
           <div className="timeline-float-head">
-            <span className="timeline-float-title">{title}</span>
+            <span className="timeline-float-title">
+              <span className="timeline-float-kicker">notes</span>
+              {title}
+            </span>
             <button type="button" className="timeline-float-close" onClick={() => close(true)}>
               [ esc ]
             </button>
           </div>
 
-          {details?.length ? (
-            <ul className="timeline-float-list">
-              {details.map((item) => (
-                <li key={item}>{item}</li>
+          {notes?.length ? (
+            <dl className="timeline-float-notes">
+              {notes.map((note) => (
+                <div className="timeline-float-note" key={note.label}>
+                  <dt>{note.label}</dt>
+                  <dd>{note.text}</dd>
+                </div>
               ))}
-            </ul>
+            </dl>
           ) : null}
 
           {audit?.length ? (
@@ -185,7 +191,7 @@ function TimelineMore({ title, items, details, audit }) {
           <li key={item}>{item}</li>
         ))}
       </ul>
-      {details?.length || audit?.length ? (
+      {notes?.length || audit?.length ? (
         <button
           type="button"
           ref={btnRef}
@@ -400,7 +406,7 @@ export default function JourneyTimeline({ items }) {
                     <TimelineMore
                       title={item.title}
                       items={item.bullets}
-                      details={item.details}
+                      notes={item.notes}
                       audit={item.audit}
                     />
                   ) : null}
