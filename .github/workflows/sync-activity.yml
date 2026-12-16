@@ -44,4 +44,20 @@ jobs:
             exit 0
           fi
           git commit -m 'Refresh the synced snapshots'
-          git push
+          FILES='public/data/github-activity.json public/data/leetcode-activity.json public/resume.pdf'
+          # Pull new commits first, in case someone pushed while this job ran.
+          # On a conflict, keep the snapshots this job just synced.
+          for attempt in 1 2 3; do
+            if ! git pull --rebase origin main; then
+              git checkout --theirs -- $FILES
+              git add $FILES
+              GIT_EDITOR=true git rebase --continue || { git rebase --abort; exit 1; }
+            fi
+            if git push; then
+              exit 0
+            fi
+            echo "Push failed (attempt $attempt), retrying..."
+            sleep 5
+          done
+          echo 'Could not push the snapshots after 3 attempts.'
+          exit 1
