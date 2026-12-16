@@ -13,6 +13,7 @@ export const portfolioData = {
     location: 'Sattenapalli, Andhra Pradesh',
     email: 'zeeshaansuhail23@gmail.com',
     phone: '+91 90591 49898',
+    now: 'Building CrawlSync and sharpening Go and system design. Weekly LeetCode contests.',
     linkedin: {
       label: 'linkedin.com/in/zeeshaan-suhail',
       url: 'https://linkedin.com/in/zeeshaan-suhail'
@@ -26,14 +27,6 @@ export const portfolioData = {
       username: 'Zeeshaan__Codes',
       url: 'https://leetcode.com/u/Zeeshaan__Codes/'
     }
-  },
-
-  // First milestone of the journey timeline on the Work page.
-  origin: {
-    date: 'Dec 2006',
-    title: 'Born',
-    subtitle: 'Sattenapalli, Andhra Pradesh',
-    description: 'First entry in the log.'
   },
 
   education: {
@@ -63,6 +56,11 @@ export const portfolioData = {
       description:
         'Built frontend features for Bhojpatra, a premium feast and caterer booking platform, and the official Open Idea website.',
       bullets: [
+        'Built Bhojpatra and Open Idea frontend features in Next.js and React.',
+        'Found 4 security vulnerabilities with an Antigravity audit.',
+        'Tested checkout and payments with manual QA and AI-driven tests.'
+      ],
+      details: [
         'Built frontend features for Bhojpatra and the official Open Idea website with Next.js 16, React 19, TypeScript, Tailwind CSS, and Framer Motion.',
         'Uncovered 4 vulnerabilities (client-controlled payment amounts, exposed database, missing rate limits, duplicate sessions) with an Antigravity security audit.',
         'Validated the checkout and payment flow with manual QA and AI-driven automated testing from an Excel test plan.'
@@ -79,6 +77,11 @@ export const portfolioData = {
       description:
         'Delivered the eSign Platform, an e-signature backend, and learned IBM DataPower Gateway hands-on in a containerised development environment.',
       bullets: [
+        'Delivered the eSign Platform, an e-signature backend.',
+        'Rebuilt IBM DataPower firewalls and gateways with XSLT and TLS.',
+        'Cut setup friction with Docker and WSL2.'
+      ],
+      details: [
         'Delivered the eSign Platform, an e-signature backend with serial and parallel signing workflows.',
         'Rebuilt IBM DataPower XML Firewalls, Multi-Protocol Gateways, and Web Service Proxies with XSLT transformations, AAA policies, and TLS client profiles.',
         'Cut environment setup friction by containerising the DataPower dev environment with Docker and WSL2/Ubuntu.'
@@ -100,11 +103,25 @@ export const portfolioData = {
       description:
         'A concurrent web crawler with a bounded worker pool, checkpoint and resume, an HTTP API, and an embedded benchmark dashboard.',
       bullets: [
+        'Cut crawl time 82% with an 8-worker pool (4.75s to 0.84s).',
+        'Reached 100% deduplication in 10/10 multi-worker trials.',
+        'Crash-safe checkpoints with --resume; blocks SSRF.',
+        '141 Go tests pass with -race and go vet in CI.'
+      ],
+      details: [
         'Cut crawl time 82% (4.75s to 0.84s) with 8 workers vs 1 across a 48-run benchmark (8 warm-up + 40 measured) using a bounded goroutine pool.',
         'Reached 100% deduplication accuracy in 10/10 multi-worker trials, with 141 Go tests passing -race and go vet in GitHub Actions CI.',
         'Made crawls crash-recoverable with atomic JSON checkpoints and --resume; blocked SSRF and capped response bodies at 5 MB.',
         'Built 4,000+ LOC of implementation and 6,900+ LOC of tests, with 10 REST endpoints and an embedded Chart.js dashboard.'
-      ]
+      ],
+      caseStudy: {
+        problem:
+          'One worker is slow. Many workers bring new problems: duplicate URLs, lost progress on a crash, and requests that can hit internal services.',
+        built:
+          'A Go crawler with a bounded goroutine pool, atomic JSON checkpoints, --resume, SSRF guards, a 5 MB response cap, and 10 REST endpoints with a Chart.js dashboard.',
+        result:
+          '82% faster (4.75s to 0.84s). 100% deduplication in 10/10 trials. 141 tests pass with -race, and CI is green.'
+      }
     },
     {
       id: 'esign',
@@ -116,12 +133,27 @@ export const portfolioData = {
       description:
         'A multi-signer e-signature platform with audit trails, JWT-secured APIs, and automated document workflows.',
       bullets: [
+        'Serial and parallel signing with a full audit trail.',
+        '10+ JWT-secured REST APIs with role-based access.',
+        'Celery, Redis, SendGrid, and Cloudflare R2 for files.',
+        'Live MVP on Railway and Vercel, Dockerised.',
+        'React signing UI with a canvas signature pad.'
+      ],
+      details: [
         'Streamlined multi-signer workflows with serial and parallel routing, package management, and a full audit trail.',
         'Secured document handling with 10+ REST APIs using JWT authentication and role-based access control.',
         'Automated notifications and background jobs with Celery, Redis, and SendGrid; stored files on Cloudflare R2.',
         'Shipped a live MVP: Dockerised Django on Railway with managed PostgreSQL, and the React/Vite frontend on Vercel.',
         'Built a React/Vite signing UI with react-pdf rendering, an HTML-canvas signature pad, and JWT sessions.'
-      ]
+      ],
+      caseStudy: {
+        problem:
+          'Teams need several people to sign a document in the right order. Each event must be logged, and documents must stay private.',
+        built:
+          'A Django and React app with serial and parallel routing, 10+ JWT and role-based REST APIs, Celery and Redis jobs, SendGrid mail, and Cloudflare R2 storage.',
+        result:
+          'A live MVP on Railway and Vercel with a full audit trail for every signature event.'
+      }
     },
     {
       id: 'unimeet',
@@ -133,6 +165,10 @@ export const portfolioData = {
       description:
         'A MERN appointment platform where students, teachers, and admins book slots through JWT-secured APIs.',
       bullets: [
+        'Booking for 3 roles: students, teachers, and admins.',
+        'JWT-secured REST APIs for slots, requests, and approvals.'
+      ],
+      details: [
         'Simplified faculty scheduling by building an appointment platform with dashboards for 3 user roles (Students, Teachers, Admins), enabling real-time booking via JWT-secured REST APIs for slots, requests, and approvals.'
       ]
     },
@@ -146,9 +182,37 @@ export const portfolioData = {
       description:
         'A normalised MySQL database for patient, doctor, appointment, and billing records.',
       bullets: [
+        'Normalised MySQL schema for patients, doctors, and billing.',
+        'Stored procedures and triggers enforce data integrity.'
+      ],
+      details: [
         'Centralised patient, doctor, appointment, and billing data in a normalised MySQL schema.',
         'Enforced data integrity with stored procedures and triggers.'
       ]
+    }
+  ],
+
+  // Security audit findings from the Open Idea internship.
+  audit: [
+    {
+      id: 'payment',
+      issue: 'client-controlled payment amounts',
+      fix: 'server-side amount check'
+    },
+    {
+      id: 'database',
+      issue: 'exposed database',
+      fix: 'private network and auth rules'
+    },
+    {
+      id: 'rate-limit',
+      issue: 'missing rate limits',
+      fix: 'per-IP request limits'
+    },
+    {
+      id: 'sessions',
+      issue: 'duplicate sessions',
+      fix: 'one active session per login'
     }
   ],
 

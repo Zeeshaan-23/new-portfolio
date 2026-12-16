@@ -20,7 +20,7 @@ export default function Sidebar({ personal, sections, activeSection }) {
               <li key={section.id}>
                 <a
                   href={section.href}
-                  className={isActive ? 'is-active' : undefined}
+                  className={[isActive ? 'is-active' : '', section.sub ? 'is-sub' : ''].filter(Boolean).join(' ') || undefined}
                   aria-current={isActive ? 'location' : undefined}
                 >
                   <span className="sidenav-index">{section.index}</span>
@@ -36,6 +36,10 @@ export default function Sidebar({ personal, sections, activeSection }) {
       </nav>
 
       <div className="sidebar-foot">
+        <p className="sidebar-now">
+          <span className="sidebar-now-label">now</span>
+          <span>{personal.now}</span>
+        </p>
         <p className="sidebar-status">
           <span aria-hidden="true">●</span> open to work
         </p>

@@ -13,6 +13,8 @@ import GalleryPage from './components/GalleryPage';
 import ContactPage from './components/ContactPage';
 import Footer from './components/Footer';
 import BootSequence from './components/BootSequence';
+import HomeActions from './components/HomeActions';
+import NowPanel from './components/NowPanel';
 import SiteCursor from './components/SiteCursor';
 import Scrollbar from './components/Scrollbar';
 import './App.css';
@@ -22,8 +24,8 @@ const { personal, education, experience } = portfolioData;
 const NAV = [
   { id: 'about', label: 'about', index: '01', href: '#/about' },
   { id: 'work', label: 'work', index: '02', href: '#/work' },
-  { id: 'gallery', label: 'gallery', index: '03', href: '#/gallery' },
-  { id: 'contact', label: 'contact', index: '04', href: '#/contact' }
+  { id: 'contact', label: 'contact', index: '03', href: '#/contact' },
+  { id: 'gallery', label: 'off-screen', index: '04', href: '#/gallery', sub: true }
 ];
 
 function HomePage() {
@@ -45,17 +47,7 @@ function HomePage() {
             at <strong>{previousRole.company}</strong>.
           </p>
 
-          <a
-            className="resume-link"
-            href={`${import.meta.env.BASE_URL}resume.pdf`}
-            target="_blank"
-            rel="noreferrer"
-            aria-label="Open resume PDF in a new tab"
-          >
-            <span className="resume-link-prompt" aria-hidden="true">$</span>
-            open resume.pdf
-            <span className="resume-link-arrow" aria-hidden="true">↗</span>
-          </a>
+          <HomeActions email={personal.email} />
         </div>
 
         <figure className="about-photo">
@@ -67,6 +59,8 @@ function HomePage() {
           />
         </figure>
       </div>
+
+      <NowPanel />
 
       <ActivityDashboard github={personal.github} leetcode={personal.leetcode} />
     </Section>

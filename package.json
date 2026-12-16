@@ -4,13 +4,17 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
+    "predev": "node scripts/sync-commit.mjs",
     "dev": "vite",
+    "prebuild": "node scripts/sync-commit.mjs",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
     "sync:leetcode": "node scripts/sync-leetcode.mjs",
     "sync:github": "node scripts/sync-github.mjs",
-    "sync:resume": "node scripts/sync-resume.mjs"
+    "sync:resume": "node scripts/sync-resume.mjs",
+    "sync:commit": "node scripts/sync-commit.mjs",
+    "spotify:auth": "node scripts/spotify-auth.mjs"
   },
   "dependencies": {
     "react": "^19.2.8",

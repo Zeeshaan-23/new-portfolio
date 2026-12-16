@@ -4,8 +4,14 @@ import Section from './Section';
 import DecodeText from './DecodeText';
 import { useInView } from '../hooks/useInView';
 
-const { personal, education, technicalSkills, certifications, achievements, fieldsOfStudy } =
-  portfolioData;
+const {
+  personal,
+  education,
+  technicalSkills,
+  certifications,
+  achievements,
+  fieldsOfStudy
+} = portfolioData;
 
 const METER_CELLS = 20;
 

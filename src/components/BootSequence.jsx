@@ -3,11 +3,12 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 const TARGET = 'zeeshaan@portfolio';
 const GLYPHS = '!<>-_\\/[]{}=+*^?#$%&@|~;:';
 const BAR_CELLS = 22;
-const LOAD_MS = 1500;
-const HOLD_MS = 220;
-const COLLAPSE_MS = 680;
-const FADE_MS = 160;
-const SCRAMBLE_MS = 70;
+const SESSION_KEY = 'zsh.booted';
+const LOAD_MS = 450;
+const HOLD_MS = 90;
+const COLLAPSE_MS = 240;
+const FADE_MS = 80;
+const SCRAMBLE_MS = 45;
 const SCROLL_KEYS = [' ', 'PageDown', 'PageUp', 'ArrowDown', 'ArrowUp', 'Home', 'End'];
 
 function randomGlyph() {
@@ -18,14 +19,30 @@ function prefersReducedMotion() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+function hasBootedThisSession() {
+  try {
+    return window.sessionStorage.getItem(SESSION_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
 /**
  * One-shot intro: an inverted white sheet, an ASCII meter filling to 100% while
  * the identity string decrypts, then the sheet collapses radially into the
- * pointer as a small white disc.
+ * pointer as a small white disc. Runs once per browser session, in about 0.8s.
  */
 export default function BootSequence() {
-  const [enabled] = useState(() => !prefersReducedMotion());
-  const [phase, setPhase] = useState('boot');
+  const [enabled] = useState(() => {
+    if (prefersReducedMotion() || hasBootedThisSession()) return false;
+    try {
+      window.sessionStorage.setItem(SESSION_KEY, '1');
+    } catch {
+      // Storage can be blocked; the intro still runs once for this page load.
+    }
+    return true;
+  });
+  const [phase, setPhase] = useState(() => (enabled ? 'boot' : 'done'));
   const [progress, setProgress] = useState(0);
   const [scramble, setScramble] = useState(() => TARGET.replace(/[^\s]/g, randomGlyph));
   const overlayRef = useRef(null);

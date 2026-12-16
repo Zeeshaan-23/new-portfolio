@@ -6,7 +6,7 @@ const { personal } = portfolioData;
 
 export default function ContactPage() {
   return (
-    <Section id="contact" index="04" title="contact" path="~/contact">
+    <Section id="contact" index="03" title="contact" path="~/contact">
       <div className="contact-block">
         <h3 className="contact-lede">
           let&apos;s build something

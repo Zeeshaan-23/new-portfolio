@@ -6,7 +6,7 @@ const base = import.meta.env.BASE_URL;
 
 export default function GalleryPage() {
   return (
-    <Section id="gallery" index="03" title="gallery" path="~/gallery">
+    <Section id="gallery" index="04" title="off-screen" path="~/off-screen">
       <ul className="gallery-grid">
         {gallery.map((item, index) => {
           const source = encodeURI(`${base}${item.src}`);

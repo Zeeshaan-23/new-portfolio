@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Bullets, Stack } from './EntryBits';
+import { BulletList, Stack } from './EntryBits';
 
 function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
@@ -205,7 +205,9 @@ export default function JourneyTimeline({ items }) {
                     <p className="timeline-description">{item.description}</p>
                   ) : null}
                   {item.stack ? <Stack items={item.stack} /> : null}
-                  {item.bullets ? <Bullets items={item.bullets} /> : null}
+                  {item.bullets ? (
+                    <BulletList items={item.bullets} more={item.details} />
+                  ) : null}
                 </article>
               </li>
             );

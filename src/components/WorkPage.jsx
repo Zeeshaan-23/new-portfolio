@@ -1,19 +1,12 @@
 import { portfolioData } from '../data/portfolioData';
 import Section from './Section';
 import JourneyTimeline from './JourneyTimeline';
+import ProjectList from './ProjectList';
 import ProjectShowcase from './ProjectShowcase';
 
-const { origin, education, experience, projects } = portfolioData;
+const { education, experience, projects } = portfolioData;
 
 const journey = [
-  {
-    id: 'origin',
-    date: origin.date,
-    tag: 'origin',
-    title: origin.title,
-    subtitle: origin.subtitle,
-    description: origin.description
-  },
   {
     id: 'btech',
     date: 'Aug 2024',
@@ -35,7 +28,8 @@ const journey = [
       location: job.location,
       description: job.description,
       stack: job.stack,
-      bullets: job.bullets
+      bullets: job.bullets,
+      details: job.details
     }))
 ];
 
@@ -54,7 +48,12 @@ export default function WorkPage() {
           <h3 className="block-head" id="work-projects">
             projects
           </h3>
-          <ProjectShowcase projects={projects} />
+          <ProjectList projects={projects} />
+
+          <details className="project-carousel-extra">
+            <summary>carousel view</summary>
+            <ProjectShowcase projects={projects} />
+          </details>
         </section>
       </div>
     </Section>

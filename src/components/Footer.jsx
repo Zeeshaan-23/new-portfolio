@@ -1,4 +1,5 @@
 import { portfolioData } from '../data/portfolioData';
+import CommandLine from './CommandLine';
 
 const { personal } = portfolioData;
 
@@ -53,6 +54,8 @@ export default function Footer() {
             </li>
           ))}
         </ul>
+
+        <CommandLine />
 
         <p className="footer-base">
           <span>

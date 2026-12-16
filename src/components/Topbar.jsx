@@ -94,7 +94,7 @@ export default function Topbar({ theme, onToggleTheme, sections, activeSection }
                   <li key={section.id}>
                     <a
                       href={section.href}
-                      className={isActive ? 'is-active' : undefined}
+                      className={[isActive ? 'is-active' : '', section.sub ? 'is-sub' : ''].filter(Boolean).join(' ') || undefined}
                       aria-current={isActive ? 'location' : undefined}
                       onClick={() => setMenuOpen(false)}
                     >

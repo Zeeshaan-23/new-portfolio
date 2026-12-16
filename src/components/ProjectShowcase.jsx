@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Bullets, Stack } from './EntryBits';
+import { BulletList, Stack } from './EntryBits';
 import DecodeText from './DecodeText';
 
 const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&*+-<=>[]{}';
@@ -145,7 +145,7 @@ export default function ProjectShowcase({ projects }) {
                 </p>
 
                 <Stack items={item.stack} />
-                <Bullets items={item.bullets} />
+                <BulletList items={item.bullets} more={item.details} />
               </div>
 
               <aside className="project-aside" aria-label="Project details">
