@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
-import { BulletList, Stack } from './EntryBits';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { Stack } from './EntryBits';
 
 function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
@@ -14,6 +15,196 @@ function clamp(value, min, max) {
  * marker, and the marker moves on (the previous one emptying out) once the next
  * one is reached. Reveals are sticky, so nothing already read disappears.
  */
+/**
+ * Timeline "more" button. The extra bullets open in a fixed floating card
+ * next to the button instead of pushing the timeline down. The card picks
+ * the side with more room and stays inside the viewport.
+ */
+function TimelineMore({ title, items, details, audit }) {
+  const [open, setOpen] = useState(false);
+  const [auditOpen, setAuditOpen] = useState(false);
+  const [pos, setPos] = useState(null);
+  const btnRef = useRef(null);
+  const cardRef = useRef(null);
+  const cardId = `timeline-more-${useId()}`;
+
+  const reposition = useCallback(() => {
+    const btn = btnRef.current;
+    const card = cardRef.current;
+    if (!btn || !card) return;
+    const margin = 12;
+    const gap = 8;
+    const rect = btn.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    if (rect.bottom < 0 || rect.top > vh) {
+      setOpen(false);
+      return;
+    }
+    const width = Math.min(440, vw - margin * 2);
+    const natural = card.scrollHeight + 2;
+    const below = vh - rect.bottom - gap - margin;
+    const above = rect.top - gap - margin;
+    const useBelow = below >= natural || below >= above;
+    const avail = Math.max(120, useBelow ? below : above);
+    const height = Math.min(natural, avail);
+    const left = Math.round(Math.min(Math.max(rect.left, margin), vw - width - margin));
+    const top = Math.round(useBelow ? rect.bottom + gap : rect.top - gap - height);
+    const placement = useBelow ? 'below' : 'above';
+    setPos((prev) => {
+      if (
+        prev &&
+        prev.top === top &&
+        prev.left === left &&
+        prev.width === width &&
+        prev.maxHeight === avail &&
+        prev.placement === placement
+      ) {
+        return prev;
+      }
+      return { top, left, width, maxHeight: avail, placement };
+    });
+  }, []);
+
+  const close = useCallback((restoreFocus) => {
+    setOpen(false);
+    setAuditOpen(false);
+    setPos(null);
+    if (restoreFocus) btnRef.current?.focus();
+  }, []);
+
+  useLayoutEffect(() => {
+    if (open) reposition();
+  }, [open, auditOpen, reposition]);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const card = cardRef.current;
+    const onKey = (event) => {
+      if (event.key === 'Escape') {
+        event.stopPropagation();
+        close(true);
+      }
+    };
+    const onPointer = (event) => {
+      if (card?.contains(event.target) || btnRef.current?.contains(event.target)) return;
+      close(false);
+    };
+    const onMove = () => reposition();
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onPointer);
+    window.addEventListener('scroll', onMove, { passive: true });
+    window.addEventListener('resize', onMove);
+    const observer = new ResizeObserver(onMove);
+    if (card) observer.observe(card);
+    if (card) card.focus({ preventScroll: true });
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerdown', onPointer);
+      window.removeEventListener('scroll', onMove);
+      window.removeEventListener('resize', onMove);
+      observer.disconnect();
+    };
+  }, [open, close, reposition]);
+
+  const card = open
+    ? createPortal(
+        <div
+          className={`timeline-float${pos ? ` is-${pos.placement}` : ''}`}
+          id={cardId}
+          ref={cardRef}
+          role="dialog"
+          aria-label={`More about ${title}`}
+          tabIndex={-1}
+          style={
+            pos
+              ? { top: `${pos.top}px`, left: `${pos.left}px`, width: `${pos.width}px`, maxHeight: `${pos.maxHeight}px` }
+              : { top: 0, left: 0, visibility: 'hidden' }
+          }
+        >
+          <div className="timeline-float-head">
+            <span className="timeline-float-title">{title}</span>
+            <button type="button" className="timeline-float-close" onClick={() => close(true)}>
+              [ esc ]
+            </button>
+          </div>
+
+          {details?.length ? (
+            <ul className="timeline-float-list">
+              {details.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          ) : null}
+
+          {audit?.length ? (
+            <div className="timeline-audit">
+              <button
+                type="button"
+                className="bullet-more timeline-audit-toggle"
+                aria-expanded={auditOpen}
+                onClick={() => setAuditOpen((value) => !value)}
+              >
+                [{auditOpen ? '- hide audit diff' : `+ audit diff (${audit.length})`}]
+              </button>
+              {auditOpen ? (
+                <div className="audit-diff is-in timeline-audit-panel" role="region" aria-label="Security audit diff">
+                  <div className="audit-head">
+                    <span className="audit-path">security-audit.diff</span>
+                    <span className="audit-count">{audit.length} changes</span>
+                  </div>
+                  <ul className="audit-list">
+                    {audit.map((row, index) => (
+                      <li className="audit-row" key={row.id} style={{ '--i': index }}>
+                        <span className="audit-before">
+                          <span className="audit-sign" aria-hidden="true">-</span>
+                          <span className="audit-tag">before</span>
+                          <span>{row.issue}</span>
+                        </span>
+                        <span className="audit-after">
+                          <span className="audit-sign" aria-hidden="true">+</span>
+                          <span className="audit-tag">after</span>
+                          <span>{row.fix}</span>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+        </div>,
+        document.body
+      )
+    : null;
+
+  return (
+    <div className="bullet-block timeline-more">
+      <ul className="bullets">
+        {items.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
+      </ul>
+      {details?.length || audit?.length ? (
+        <button
+          type="button"
+          ref={btnRef}
+          className="bullet-more"
+          aria-expanded={open}
+          aria-controls={open ? cardId : undefined}
+          onClick={() => {
+            if (open) close(false);
+            else setOpen(true);
+          }}
+        >
+          [{open ? '- less' : '+ more'}]
+        </button>
+      ) : null}
+      {card}
+    </div>
+  );
+}
+
 export default function JourneyTimeline({ items }) {
   const runRef = useRef(null);
   const trackRef = useRef(null);
@@ -206,7 +397,12 @@ export default function JourneyTimeline({ items }) {
                   ) : null}
                   {item.stack ? <Stack items={item.stack} /> : null}
                   {item.bullets ? (
-                    <BulletList items={item.bullets} more={item.details} />
+                    <TimelineMore
+                      title={item.title}
+                      items={item.bullets}
+                      details={item.details}
+                      audit={item.audit}
+                    />
                   ) : null}
                 </article>
               </li>

@@ -4,7 +4,7 @@ import JourneyTimeline from './JourneyTimeline';
 import ProjectList from './ProjectList';
 import ProjectShowcase from './ProjectShowcase';
 
-const { education, experience, projects } = portfolioData;
+const { education, experience, projects, audit } = portfolioData;
 
 const journey = [
   {
@@ -29,7 +29,8 @@ const journey = [
       description: job.description,
       stack: job.stack,
       bullets: job.bullets,
-      details: job.details
+      details: job.details,
+      audit: job.id === 'open-idea' ? audit : undefined
     }))
 ];
 
