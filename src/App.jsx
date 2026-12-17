@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
-import { portfolioData } from './data/portfolioData';
 import { useTheme } from './hooks/useTheme';
 import { useRoute } from './hooks/useRoute';
+import { useTrackVisit } from './hooks/useTrackVisit';
+import { useContent } from './content/contentContext';
 import profilePhoto from './assets/profile.jpg';
 import Topbar from './components/Topbar';
 import Sidebar from './components/Sidebar';
@@ -11,6 +12,7 @@ import AboutPage from './components/AboutPage';
 import WorkPage from './components/WorkPage';
 import GalleryPage from './components/GalleryPage';
 import ContactPage from './components/ContactPage';
+import AdminPage from './components/AdminPage';
 import Footer from './components/Footer';
 import BootSequence from './components/BootSequence';
 import HomeActions from './components/HomeActions';
@@ -18,8 +20,6 @@ import NowPanel from './components/NowPanel';
 import SiteCursor from './components/SiteCursor';
 import Scrollbar from './components/Scrollbar';
 import './App.css';
-
-const { personal, education, experience } = portfolioData;
 
 const NAV = [
   { id: 'about', label: 'about', index: '01', href: '#/about' },
@@ -29,6 +29,7 @@ const NAV = [
 ];
 
 function HomePage() {
+  const { personal, education, experience } = useContent();
   const latestRole = experience[0];
   const previousRole = experience[1];
 
@@ -41,11 +42,18 @@ function HomePage() {
             full-stack developer. I build React and Next.js interfaces, Django APIs, and the
             systems behind them.
           </p>
-          <p>
-            Most recently, I interned at <strong>{latestRole.company}</strong> on Bhojpatra&apos;s
-            booking frontend and security audit. Before that, I built an e-signature platform
-            at <strong>{previousRole.company}</strong>.
-          </p>
+          {latestRole ? (
+            <p>
+              Most recently, I worked as <strong>{latestRole.role}</strong> at{' '}
+              <strong>{latestRole.company}</strong>. {latestRole.description}
+              {previousRole ? (
+                <>
+                  {' '}
+                  Before that, I worked at <strong>{previousRole.company}</strong>.
+                </>
+              ) : null}
+            </p>
+          ) : null}
 
           <HomeActions email={personal.email} />
         </div>
@@ -70,17 +78,24 @@ function HomePage() {
 export default function App() {
   const { theme, toggleTheme } = useTheme();
   const route = useRoute();
+  const { personal } = useContent();
+  useTrackVisit(route);
 
+  const isAdmin = route === 'admin';
   const page =
     route === 'about' || route === 'work' || route === 'gallery' || route === 'contact'
       ? route
       : 'home';
-  const activeSection = route === 'home' ? undefined : route;
+  const activeSection = route === 'home' || isAdmin ? undefined : route;
 
   // Every route is a full page now, so each one starts at the top.
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, [route]);
+
+  if (isAdmin) {
+    return <AdminPage />;
+  }
 
   return (
     <div className="app">

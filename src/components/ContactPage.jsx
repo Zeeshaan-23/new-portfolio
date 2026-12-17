@@ -1,10 +1,10 @@
-import { portfolioData } from '../data/portfolioData';
+import { useContent } from '../content/contentContext';
 import Section from './Section';
 import ContactForm from './ContactForm';
 
-const { personal } = portfolioData;
-
 export default function ContactPage() {
+  const { personal } = useContent();
+
   return (
     <Section id="contact" index="03" title="contact" path="~/contact">
       <div className="contact-block">

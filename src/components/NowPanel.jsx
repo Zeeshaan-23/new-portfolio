@@ -1,14 +1,13 @@
-import { portfolioData } from '../data/portfolioData';
+import { useContent } from '../content/contentContext';
 import useLatestCommit from '../hooks/useLatestCommit';
 import SpotifyNow from './SpotifyNow';
 
-const { personal } = portfolioData;
-
 /**
  * Home "now" strip: current focus, the latest git commit as a fun one-liner,
- * and the Spotify card beside it.
+ * and the Spotify card beside it. The now line follows the newest project.
  */
 export default function NowPanel() {
+  const { personal } = useContent();
   const { status, commit, line, time } = useLatestCommit();
 
   return (

@@ -1,7 +1,6 @@
 import { useState } from 'react';
-import { portfolioData } from '../data/portfolioData';
+import { useContent } from '../content/contentContext';
 
-const { personal } = portfolioData;
 const RESUME_URL = `${import.meta.env.BASE_URL}resume.pdf`;
 
 const HELP = 'commands: about · work · contact · off-screen · resume · email · now · help';
@@ -11,6 +10,7 @@ const HELP = 'commands: about · work · contact · off-screen · resume · emai
  * site, not the main navigation.
  */
 export default function CommandLine() {
+  const { personal } = useContent();
   const [value, setValue] = useState('');
   const [output, setOutput] = useState('');
 

@@ -43,6 +43,8 @@ export default function ProjectShowcase({ projects }) {
     return () => window.clearTimeout(timeoutRef.current);
   }, []);
 
+  if (projects.length === 0) return null;
+
   const changeProject = (direction) => {
     if (lockRef.current) return;
 
@@ -76,7 +78,7 @@ export default function ProjectShowcase({ projects }) {
     }
   };
 
-  const project = projects[index];
+  const project = projects[Math.min(index, projects.length - 1)];
   const counter = String(index + 1).padStart(2, '0');
 
   return (

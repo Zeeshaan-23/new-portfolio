@@ -1,35 +1,35 @@
-import { portfolioData } from '../data/portfolioData';
+import { useContent } from '../content/contentContext';
 import CommandLine from './CommandLine';
-
-const { personal } = portfolioData;
-
-const LINKS = [
-  {
-    key: 'github',
-    label: 'github',
-    text: personal.github.label,
-    href: personal.github.url,
-    external: true
-  },
-  {
-    key: 'email',
-    label: 'email',
-    text: personal.email,
-    href: `mailto:${personal.email}`
-  },
-  {
-    key: 'linkedin',
-    label: 'linkedin',
-    text: personal.linkedin.label,
-    href: personal.linkedin.url,
-    external: true
-  }
-];
 
 /**
  * The one place the contact links live, carried across every route.
  */
 export default function Footer() {
+  const { personal } = useContent();
+
+  const links = [
+    {
+      key: 'github',
+      label: 'github',
+      text: personal.github?.label ?? personal.github?.url ?? '',
+      href: personal.github?.url ?? '#',
+      external: true
+    },
+    {
+      key: 'email',
+      label: 'email',
+      text: personal.email ?? '',
+      href: `mailto:${personal.email ?? ''}`
+    },
+    {
+      key: 'linkedin',
+      label: 'linkedin',
+      text: personal.linkedin?.label ?? personal.linkedin?.url ?? '',
+      href: personal.linkedin?.url ?? '#',
+      external: true
+    }
+  ];
+
   return (
     <footer className="site-footer">
       <div className="footer-inner">
@@ -39,7 +39,7 @@ export default function Footer() {
         </p>
 
         <ul className="footer-links">
-          {LINKS.map((link) => (
+          {links.map((link) => (
             <li key={link.key}>
               <a
                 href={link.href}

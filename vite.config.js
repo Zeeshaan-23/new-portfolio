@@ -4,38 +4,56 @@ import { pathToFileURL } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig, loadEnv } from 'vite';
 
+const API_ROUTES = [
+  {
+    path: '/api/now-playing',
+    method: 'GET',
+    file: 'api/now-playing.js',
+    envKeys: ['SPOTIFY_CLIENT_ID', 'SPOTIFY_CLIENT_SECRET', 'SPOTIFY_REFRESH_TOKEN'],
+    errorBody: { configured: false, error: 'Spotify handler failed' }
+  },
+  {
+    path: '/api/track',
+    method: 'POST',
+    file: 'api/track.js',
+    envKeys: ['CONVEX_SITE_URL', 'VITE_CONVEX_SITE_URL'],
+    errorBody: { ok: false }
+  }
+];
+
 /**
  * Vercel serves /api/* as serverless functions. This dev-only middleware runs
- * the same handler on the Vite dev server, with non-VITE env vars from
+ * the same handlers on the Vite dev server, with non-VITE env vars from
  * .env.local passed in through process.env.
  */
-function spotifyDevApi(env) {
-  const keys = ['SPOTIFY_CLIENT_ID', 'SPOTIFY_CLIENT_SECRET', 'SPOTIFY_REFRESH_TOKEN'];
-  let handlerPromise = null;
+function devApi(env) {
+  const handlers = new Map();
 
   return {
-    name: 'spotify-dev-api',
+    name: 'dev-api',
     configureServer(server) {
-      server.middlewares.use('/api/now-playing', async (req, res, next) => {
-        if (req.method !== 'GET') return next();
+      for (const route of API_ROUTES) {
+        server.middlewares.use(route.path, async (req, res, next) => {
+          if (req.method !== route.method) return next();
 
-        for (const key of keys) {
-          if (env[key]) process.env[key] = env[key];
-        }
-
-        try {
-          if (!handlerPromise) {
-            const file = pathToFileURL(resolve(process.cwd(), 'api/now-playing.js')).href;
-            handlerPromise = import(file).then((mod) => mod.default);
+          for (const key of route.envKeys) {
+            if (env[key]) process.env[key] = env[key];
           }
-          const handler = await handlerPromise;
-          await handler(req, res);
-        } catch {
-          res.statusCode = 500;
-          res.setHeader('Content-Type', 'application/json; charset=utf-8');
-          res.end(JSON.stringify({ configured: false, error: 'Spotify handler failed' }));
-        }
-      });
+
+          try {
+            if (!handlers.has(route.file)) {
+              const file = pathToFileURL(resolve(process.cwd(), route.file)).href;
+              handlers.set(route.file, import(file).then((mod) => mod.default));
+            }
+            const handler = await handlers.get(route.file);
+            await handler(req, res);
+          } catch {
+            res.statusCode = 500;
+            res.setHeader('Content-Type', 'application/json; charset=utf-8');
+            res.end(JSON.stringify(route.errorBody));
+          }
+        });
+      }
     }
   };
 }
@@ -44,6 +62,6 @@ function spotifyDevApi(env) {
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   return {
-    plugins: [react(), spotifyDevApi(env)]
+    plugins: [react(), devApi(env)]
   };
 });
