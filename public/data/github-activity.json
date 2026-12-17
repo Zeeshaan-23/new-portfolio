@@ -1,12 +1,12 @@
 {
   "username": "Zeeshaan-23",
-  "syncedAt": "2026-12-16T07:04:37.811Z",
+  "syncedAt": "2026-12-17T04:05:12.820Z",
   "range": {
     "start": "2025-01-01",
     "end": "2026-12-31"
   },
-  "total": 311,
-  "activeDays": 65,
+  "total": 315,
+  "activeDays": 66,
   "days": [
     {
       "date": "2025-01-01",
@@ -3580,13 +3580,13 @@
     },
     {
       "date": "2026-12-16",
-      "count": 1,
-      "level": 1
+      "count": 4,
+      "level": 2
     },
     {
       "date": "2026-12-17",
-      "count": 0,
-      "level": 0
+      "count": 1,
+      "level": 1
     },
     {
       "date": "2026-12-18",
