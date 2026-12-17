@@ -38,30 +38,57 @@ const query = `
   }
 `;
 
-async function fetchYear(year) {
+const RETRY_DELAYS = [2000, 5000, 10000];
+const RETRYABLE_STATUSES = new Set([408, 429, 500, 502, 503, 504]);
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function requestYear(year) {
   const response = await fetch(endpoint, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
       Referer: 'https://leetcode.com'
     },
-    body: JSON.stringify({ query, variables: { username, year } })
+    body: JSON.stringify({ query, variables: { username, year } }),
+    signal: AbortSignal.timeout(20000)
   });
 
   if (!response.ok) {
-    throw new Error(`LeetCode request failed with HTTP ${response.status}.`);
+    const error = new Error(`LeetCode request failed with HTTP ${response.status}.`);
+    error.retryable = RETRYABLE_STATUSES.has(response.status);
+    throw error;
   }
 
   const payload = await response.json();
   if (payload.errors?.length) {
-    throw new Error(payload.errors.map((error) => error.message).join(' '));
+    const error = new Error(payload.errors.map((item) => item.message).join(' '));
+    error.retryable = false;
+    throw error;
   }
 
   if (!payload.data?.matchedUser) {
-    throw new Error(`LeetCode profile "${username}" was not found.`);
+    const error = new Error(`LeetCode profile "${username}" was not found.`);
+    error.retryable = false;
+    throw error;
   }
 
   return payload.data;
+}
+
+async function fetchYear(year) {
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      return await requestYear(year);
+    } catch (error) {
+      // Network errors and timeouts have no status. Retry those too.
+      const retryable = error.retryable ?? true;
+      if (!retryable || attempt >= RETRY_DELAYS.length) throw error;
+      const wait = RETRY_DELAYS[attempt];
+      console.warn(`LeetCode request failed (${error.message}). Retrying in ${wait / 1000}s...`);
+      await sleep(wait);
+    }
+  }
 }
 
 function parseCalendar(value) {
