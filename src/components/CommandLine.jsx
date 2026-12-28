@@ -1,16 +1,15 @@
 import { useState } from 'react';
-import { useContent } from '../content/contentContext';
+import { portfolioData } from '../data/portfolioData';
 
-const RESUME_URL = `${import.meta.env.BASE_URL}resume.pdf`;
+const { personal } = portfolioData;
 
-const HELP = 'commands: about · work · contact · off-screen · resume · email · now · help';
+const HELP = 'commands: about · work · contact · off-screen · email · now · help';
 
 /**
  * Small terminal prompt in the footer. It is an extra way to move through the
  * site, not the main navigation.
  */
 export default function CommandLine() {
-  const { personal } = useContent();
   const [value, setValue] = useState('');
   const [output, setOutput] = useState('');
 
@@ -32,11 +31,6 @@ export default function CommandLine() {
       case 'art':
         window.location.hash = '#/gallery';
         setOutput('');
-        break;
-      case 'resume':
-      case 'cv':
-        window.open(RESUME_URL, '_blank', 'noreferrer');
-        setOutput('opening resume.pdf ...');
         break;
       case 'email':
       case 'contact-me':

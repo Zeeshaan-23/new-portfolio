@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-export const ROUTES = ['about', 'work', 'gallery', 'contact', 'admin'];
+export const ROUTES = ['about', 'work', 'gallery', 'contact'];
 
 function parseHash() {
   const raw = window.location.hash
