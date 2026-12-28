@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
 import { portfolioData } from './data/portfolioData';
 import { useTheme } from './hooks/useTheme';
-import { useRoute } from './hooks/useRoute';
+import { useRoute, navigate } from './hooks/useRoute';
+import { applySeo } from './lib/seo';
 import profilePhoto from './assets/profile.jpg';
 import Topbar from './components/Topbar';
 import Sidebar from './components/Sidebar';
@@ -22,10 +23,10 @@ import './App.css';
 const { personal, education, experience } = portfolioData;
 
 const NAV = [
-  { id: 'about', label: 'about', index: '01', href: '#/about' },
-  { id: 'work', label: 'work', index: '02', href: '#/work' },
-  { id: 'contact', label: 'contact', index: '03', href: '#/contact' },
-  { id: 'gallery', label: 'off-screen', index: '04', href: '#/gallery', sub: true }
+  { id: 'about', label: 'about', index: '01', href: '/about' },
+  { id: 'work', label: 'work', index: '02', href: '/work' },
+  { id: 'contact', label: 'contact', index: '03', href: '/contact' },
+  { id: 'gallery', label: 'off-screen', index: '04', href: '/gallery', sub: true }
 ];
 
 function HomePage() {
@@ -47,7 +48,7 @@ function HomePage() {
             at <strong>{previousRole.company}</strong>.
           </p>
 
-          <HomeActions email={personal.email} />
+          <HomeActions email={personal.email} linkedin={personal.linkedin} />
         </div>
 
         <figure className="about-photo">
@@ -81,6 +82,30 @@ export default function App() {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, [route]);
+
+  useEffect(() => {
+    applySeo(page);
+  }, [page]);
+
+  // Internal links move between pages without a full reload.
+  useEffect(() => {
+    const handleClick = (event) => {
+      if (event.defaultPrevented || event.button !== 0) return;
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+
+      const anchor = event.target instanceof Element ? event.target.closest('a') : null;
+      if (!anchor || anchor.target === '_blank' || anchor.hasAttribute('download')) return;
+
+      const href = anchor.getAttribute('href');
+      if (!href || !href.startsWith('/') || href.startsWith('//')) return;
+
+      event.preventDefault();
+      navigate(href);
+    };
+
+    document.addEventListener('click', handleClick);
+    return () => document.removeEventListener('click', handleClick);
+  }, []);
 
   return (
     <div className="app">

@@ -28,5 +28,10 @@ public/data/latest-commit.json
 *.pid
 extract-carousel.js
 
-# Personal portfolio notes — kept local, never published
-README.md
+# Local notes and working copies — kept out of the repository
+/design.md
+/CurrentState.txt
+/portfolio-content.md
+/pictures/
+/profile.jpg
+/Cefagu.ttf

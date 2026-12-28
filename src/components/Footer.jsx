@@ -27,7 +27,7 @@ const LINKS = [
 ];
 
 /**
- * The one place the contact links live, carried across every route.
+ * Contact links, carried across every route.
  */
 export default function Footer() {
   return (

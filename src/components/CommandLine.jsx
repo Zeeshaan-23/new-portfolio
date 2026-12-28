@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { portfolioData } from '../data/portfolioData';
+import { navigate } from '../hooks/useRoute';
 
 const { personal } = portfolioData;
 
@@ -23,13 +24,13 @@ export default function CommandLine() {
       case 'about':
       case 'work':
       case 'contact':
-        window.location.hash = `#/${command}`;
+        navigate(command);
         setOutput('');
         break;
       case 'gallery':
       case 'off-screen':
       case 'art':
-        window.location.hash = '#/gallery';
+        navigate('gallery');
         setOutput('');
         break;
       case 'email':

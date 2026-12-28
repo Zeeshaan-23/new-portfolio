@@ -44,7 +44,7 @@ export default function Topbar({ theme, onToggleTheme, sections, activeSection }
     <>
       <header className="topbar">
         <p className="topbar-command" aria-label="Terminal identity">
-          <a className="topbar-home" href="#/" aria-label="Zeeshaan, back to home">
+          <a className="topbar-home" href="/" aria-label="Zeeshaan, back to home">
             <span className="topbar-user">zeeshaan@portfolio</span>
             <span className="topbar-prompt">:~$</span>
             <span className="topbar-cmd"> whoami</span>

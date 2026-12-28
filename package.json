@@ -8,6 +8,7 @@
     "dev": "vite",
     "prebuild": "node scripts/sync-commit.mjs",
     "build": "vite build",
+    "postbuild": "node scripts/prerender-routes.mjs",
     "lint": "eslint .",
     "preview": "vite preview",
     "sync:leetcode": "node scripts/sync-leetcode.mjs",

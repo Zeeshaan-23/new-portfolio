@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 
 /**
- * Email action for the home page: copy the email address to the clipboard.
+ * Contact actions for the home page: copy email, open email, open LinkedIn.
  */
-export default function HomeActions({ email }) {
+export default function HomeActions({ email, linkedin }) {
   const [copied, setCopied] = useState(false);
   const timerRef = useRef(null);
 
@@ -27,6 +27,18 @@ export default function HomeActions({ email }) {
         {copied ? 'email copied' : 'copy email'}
         <span className="resume-link-arrow" aria-hidden="true">{copied ? '✓' : '⧉'}</span>
       </button>
+
+      <a className="resume-link" href={`mailto:${email}`}>
+        <span className="resume-link-prompt" aria-hidden="true">$</span>
+        email
+        <span className="resume-link-arrow" aria-hidden="true">↗</span>
+      </a>
+
+      <a className="resume-link" href={linkedin.url} target="_blank" rel="noreferrer">
+        <span className="resume-link-prompt" aria-hidden="true">$</span>
+        linkedin
+        <span className="resume-link-arrow" aria-hidden="true">↗</span>
+      </a>
     </div>
   );
 }
